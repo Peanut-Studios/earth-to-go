@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf8><body><script type="importmap">{"imports":{"three":"/game/vendor/three/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three'; import { MODELS } from '/game/js/models.js'; import { GROUPS } from '/game/js/data.js';
+const PICK={flower:'flowerRed',bush:'bushBig',crop:'pumpkin',snack:'burger',chick:'chick',pet:'dog',forest:'fox',zoo:'elephant',human:'manB',log:'logStack',rock:'rockTall',tent:'tent',tree:'treeOak',palm:'palm',ornament:'gnome',sign:'hydrant',furniture:'sofa',box:'crate',beach:'beachball',cart:'stallRed',car:'sedan',truck:'firetruck',boat:'sailA',container:'containerA',train:'loco',house:'houseE',barn:'barn',shop:'shopL',factory:'plantM',sky:'skyC',ship:'tug',landmark:'ferris',pig:'pig',tankUnit:'tankUnit'};
+const Z=96,C=8,ids=Object.keys(GROUPS),rows=Math.ceil(ids.length/C); const buf=await (await fetch('/game/assets/models.bin')).arrayBuffer();
+const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setPixelRatio(1); r.setSize(C*Z,rows*Z); r.setScissorTest(true); r.setClearColor(0,0);
+ids.forEach((gid,i)=>{const id=PICK[gid]||Object.keys(MODELS).find(k=>k.toLowerCase()===gid.toLowerCase())||({mushroom:'mushroom',treat:'candyCane',fence:'fence',hay:'hay',tractor:'tractor',snowman:'snowmanFancy',sled:'sled'})[gid]; if(!id) throw new Error(gid);
+const [o,v,n,s,dx,dy,dz]=MODELS[id];const g=new T.BufferGeometry(),i16=new Int16Array(buf,o,v*8),i8=new Int8Array(buf,o,v*16),u8=new Uint8Array(buf,o,v*16),p=new Float32Array(v*3),nn=new Float32Array(v*3),c=new Float32Array(v*3);
+const leaf=/flower|bush|tree|crop|palm|forest/.test(gid);for(let k=0;k<v;k++){const cl=u8[k*16+15],t=cl==1?[1,.86,.68]:cl==2?(leaf?[.38,.72,.32]:[.9,.33,.25]):cl==3?[1.3,1.1,.6]:[1,1,1];for(let j=0;j<3;j++){p[k*3+j]=i16[k*8+j]*s;nn[k*3+j]=i8[k*16+8+j]/127;c[k*3+j]=Math.pow(Math.min(1,u8[k*16+12+j]/255*t[j]),2.2);}}
+g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(nn,3));g.setAttribute('color',new T.BufferAttribute(c,3));g.setIndex(new T.BufferAttribute(new Uint16Array(buf,o+v*16,n),1));
+const sc=new T.Scene();sc.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true})));sc.add(new T.HemisphereLight('#fff','#998',2.2));const d=new T.DirectionalLight('#fff',2.4);d.position.set(3,5,4);sc.add(d);
+const R=Math.hypot(dx,dy,dz)/2;const cam=new T.PerspectiveCamera(24,1,R/10,R*20);cam.position.set(R*2.2,dy/2+R*1.9,R*3.6);cam.lookAt(0,dy/2,0);
+const x=i%C*Z,y=Math.floor(i/C)*Z;r.setViewport(x,rows*Z-y-Z,Z,Z);r.setScissor(x,rows*Z-y-Z,Z,Z);r.render(sc,cam);});
+const cv=document.createElement('canvas');cv.width=C*Z;cv.height=rows*Z;cv.getContext('2d').drawImage(r.domElement,0,0);window.out=cv.toDataURL('image/webp',0.9);window.info=`${ids.length} icons, ${C}x${rows}, ${(window.out.length*.75/1024)|0} KB`;document.body.append(cv);document.body.dataset.ready=1;
+</script>

@@ -1,6 +1,6 @@
 {
-  "tagline": "SAMPLE: the game's one-line pitch",
+  "tagline": "You are a very small UFO with a very big appetite. Eat the farm, then the town, then the skyline.",
   "genre": "action",
-  "tags": ["pixel-art", "arcade", "short", "singleplayer", "mouse-only", "2d"],
-  "description": "SAMPLE: replace with the game's store-page text, written from GAME.md.\n\nA short paragraph on what the player does and why it is fun.\n\n## How to play\n- One line per control\n- How a run ends and how long it takes"
+  "tags": ["aliens", "3d", "low-poly", "arcade", "singleplayer", "casual", "funny", "physics", "short", "browser"],
+  "description": "A cosmic takeaway needs dinner, and Earth is on the menu. Fly your saucer over town with the beam on: anything small enough goes up, and every bite makes you bigger. You start on daisies and picnic burgers. Three minutes later you could be picking up the Ferris wheel.\n\nFive rival saucers are eating the same town. Get clearly bigger than one and you can swallow it. Get lazy and it swallows you. And whoever is biggest has the army's full attention.\n\n## What makes a good run\n- Keep eating without a pause: a long chain makes you grow twice as fast.\n- Fill order tickets, such as 7 cows or 4 trucks, for a burst of growth.\n- Focus the beam to steal something a bit too big for you.\n- Pick one of three specials each time you reach a new size.\n- Stay out of the red circles.\n\n## Towns and modes\n- Buttermilk Valley, Port Pickle, Mistletoe Falls and Chrome City, each with three stars that open new towns and saucers\n- Rush Hour: three minutes against five rivals\n- All You Can Eat: just you, the town and an empty stomach\n\n## Controls\n- Mouse or WASD: fly\n- Space or left click: focus the beam\n- Shift or right click: boost\n- Esc: pause\n- Touch and gamepad work too"
 }
