@@ -7,6 +7,6 @@
 | `game/assets/fonts/FontdinerSwanky-Regular.ttf` (Fontdiner Swanky) | Font Diner, via Google Fonts https://github.com/google/fonts/tree/main/apache/fontdinerswanky | Apache License 2.0 (`game/assets/fonts/LICENSE-FontdinerSwanky.txt`) |
 | `game/assets/fonts/JosefinSans.ttf` (Josefin Sans) | Santiago Orozco, via Google Fonts https://github.com/google/fonts/tree/main/ofl/josefinsans | SIL Open Font License 1.1 (`game/assets/fonts/OFL-JosefinSans.txt`) |
 | `game/assets/fonts/CourierPrime-Bold.ttf` (Courier Prime) | Quote-Unquote Apps, via Google Fonts https://github.com/google/fonts/tree/main/ofl/courierprime | SIL Open Font License 1.1 (`game/assets/fonts/OFL-CourierPrime.txt`) |
-| `game/vendor/three` (three.js r187) | https://github.com/mrdoob/three.js | MIT (`game/vendor/three/LICENSE`) |
+| `game/vendor/three` (three.js r187) | https://github.com/mrdoob/three.js | MIT (`game/vendor/three/LICENSE.txt`) |
 
 The saucers, pilots, giant landmarks (cow, donut, Ferris wheel and others in `tools/models/custom.mjs`), effects, music, beam and pop sounds, and the interface are made in code in this repo.
