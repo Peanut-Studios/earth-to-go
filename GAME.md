@@ -1,17 +1,38 @@
-# Game design
+# Earth To Go
 
-Fill this in before writing code. Keep it under one page. Mark guesses made without the person's input with **(guess)**.
+**One line:** You are a very small UFO with a very big appetite. Start on daisies, finish on skyscrapers, and be the biggest saucer in town when the kitchen closes.
 
-- **Title:**
-- **One-line pitch:**
-- **Core mechanic (the one verb):**
-- **Loop:** what one 1 to 3 minute run looks like
-- **Win / lose / score:**
-- **Controls:** mouse or tap first; keys as shortcuts
-- **Screen:** top bar (what it shows), the pixel play area (320x180 canvas), the panels around it, modals
-- **Art:** sprite list (from `art_sources/atlas` or a credited pack) and the canvas backdrop
-- **Juice:** hit flashes, particles, shake, floating numbers, sounds (if any)
-- **Out of scope:**
-- **Playtest bot:** how the bot plays, and what it checks
+z asked for: "a 3D ufo sucking things up and you grow as you consume more, think like a hole.io game". Name, world, art and rules below are ours.
 
-(SAMPLE: delete this line. The template's sample game is "smack the lane a slime pops out of before it escapes. 3 hearts; a wrong lane or an escape costs one. It speeds up. Score = slimes smacked".)
+## The frame
+A cosmic takeaway sends saucers to Earth to fetch dinner. The look is a 1950s roadside diner crossed with a B movie about flying saucers: mint, cherry, cream and mustard, order tickets on a rail, a till receipt at the end. The world is a toy-like low-poly town (Kenney CC0 kits plus models made in code).
+
+## Core verb
+Fly. Your beam is always on. Anything light enough for your size that stays inside the beam goes up. Bigger things take longer, so rushing past a meal wastes it.
+
+## Where skill and choice come in
+- **Route:** eating without a pause builds a chain, and a chain multiplies growth (up to double). A broken chain is the cost of a bad route.
+- **Focus (hold Space / left mouse / button):** the beam narrows and slows you down, but lifts things about a third too big for you. Greedy, and it leaves you exposed.
+- **Boost (Shift / right mouse / button):** burns fizz. Eating refills it.
+- **Order tickets:** two at a time, such as "4 cows". Filling one pays a burst of growth. An arrow points at the nearest one.
+- **Specials:** at set sizes you pick one of three upgrades.
+- **Rivals:** up to five other saucers eat the same town. A saucer clearly bigger than another can swallow it. The swallowed one comes back smaller.
+- **The army:** shells the biggest saucer. Landing spots are drawn on the ground, so they can be dodged. Being first makes you the target. Tanks are food later on.
+
+## Modes
+- **Rush Hour:** 3 minutes against five rivals. Biggest saucer wins. The last 30 seconds are Last Orders: everything is worth half as much again.
+- **All You Can Eat:** alone, 3 minutes, how much of the town can you eat?
+
+## Towns
+Buttermilk Valley (farm), Port Pickle (harbour), Mistletoe Falls (snow), Chrome City (skyscrapers). Each has three stars: finish first, reach a size, fill enough tickets. Stars open towns and saucers. Saucers only differ in looks.
+
+## Controls
+Mouse: the saucer flies towards the pointer. WASD or arrows also steer. Touch: drag anywhere, two buttons. Gamepad: stick, A focus, B boost. Esc pauses.
+
+## Smoothness (a feature, not an afterthought)
+- Rules run at a fixed 60 steps a second; drawing blends the last two steps.
+- One instanced draw per model, one material, no textures, no shadow maps (shadows are the same models pressed flat), no full-screen effects.
+- Pixel count is capped and drops by itself if frames are late. Nothing runs while the tab is hidden. The menu draws at a third of the rate.
+
+## Out of scope
+Online play, leaderboards, a story, saucers with different stats.

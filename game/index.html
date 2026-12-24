@@ -1,46 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Slime Smack</title>
-<link rel="icon" href="assets/sprites/slime.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Earth To Go</title>
+<meta name="description" content="You are a very small UFO with a very big appetite. Eat the farm, then the town, then the skyline.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preload" href="assets/fonts/FontdinerSwanky-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
 </head>
-<body>
-<!-- SAMPLE GAME "Slime Smack". Keep the frame (top bar, stage, side panel, modal, tip, toasts); replace the rest. -->
-<div id="app">
-  <header class="topbar">
-    <div class="brand"><img src="assets/sprites/slime.png" alt="" class="px brand-ico"><span>SLIME<br>SMACK</span></div>
-    <div class="chips">
-      <div class="chip gold" data-tip="Slimes smacked."><img src="assets/sprites/coin.png" class="px" alt=""><b id="score">0</b></div>
-      <div class="chip hearts" data-tip="A wrong lane or an escape costs a heart."><span id="hearts"></span></div>
-      <div class="chip"><span class="lbl">BEST</span><b id="best">0</b></div>
-    </div>
-  </header>
-  <main class="layout">
-    <section class="col-left">
-      <div class="panel stage-panel">
-        <div class="stage-wrap" id="stageWrap">
-          <canvas id="scene" width="320" height="180"></canvas>
-          <div class="banner" id="banner"></div>
-          <div class="floaters" id="floaters"></div>
-        </div>
-      </div>
-      <div class="panel"><div class="lanes" id="lanes"></div></div>
-    </section>
-    <section class="col-right">
-      <div class="panel side">
-        <div class="panel-h"><span>HOW TO PLAY</span></div>
-        <p>A slime pops out of a hole. <em>Smack its lane</em> before it escapes.</p>
-        <p>Keys <em>1-5</em> or click. Wrong lane or an escape costs a heart. It gets faster.</p>
-      </div>
-    </section>
-  </main>
+<body data-screen="load">
+<canvas id="view" aria-label="The town, seen from above"></canvas>
+
+<div id="hud" aria-hidden="true">
+  <div id="rail"><i class="bar"></i><div id="tickets"></div></div>
+  <div id="clock"><span id="time">3:00</span><small id="clockNote">until closing</small></div>
+  <ol id="board"></ol>
+  <div id="tags"></div>
+  <div id="arrows"></div>
+  <div id="chain"><b id="chainN">0</b><span>in a row</span><em id="chainB"></em><i><u id="chainT"></u></i></div>
+  <div id="fizz"><i><u id="fizzFill"></u></i><span><kbd>Shift</kbd> boost</span></div>
+  <div id="perks"></div>
+  <div id="meter"><div class="size"><b id="size">1.0</b><small>m wide</small></div><div class="next"><span id="nextPic" class="pic"></span><div><small>Next on the menu</small><strong id="nextName">Cows</strong><i><u id="nextFill"></u></i></div></div></div>
+  <div id="call"></div>
+  <div id="tip"></div>
+  <div id="warn"></div>
+  <button id="btnPause" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
+  <button class="touch" id="btnFocus" aria-label="Focus the beam">Focus</button>
+  <button class="touch" id="btnBoost" aria-label="Boost">Boost</button>
 </div>
-<div class="modal" id="modal"><div class="modal-card" id="modalCard"></div></div>
-<div class="tip" id="tip"></div>
-<div class="toasts" id="toasts"></div>
+
+<main id="menu">
+  <header><svg class="burst" viewBox="-100 -100 200 200" aria-hidden="true"><path id="burst"/></svg><h1>Earth <i>To</i> Go</h1><p>You are a very small UFO with a very big appetite.</p></header>
+  <section id="towns" aria-label="Towns"></section>
+  <section class="row"><div class="seg" id="modes" role="group" aria-label="Mode"></div><div class="seg small" id="hungers" role="group" aria-label="How hungry the rivals are"></div></section>
+  <section class="row"><div id="saucers" role="group" aria-label="Saucers"></div><button id="play" data-act="play">Order up!</button></section>
+  <footer><div class="opts" id="opts"></div><p id="stats"></p></footer>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true"><div id="card"></div></div>
+<div id="load"><div><h1>Earth <i>To</i> Go</h1><p id="loadText">Warming up the saucer…</p></div></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

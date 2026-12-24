@@ -1,59 +1,39 @@
-// Browser smoke test: serves the game, lets the playtest bot play a whole game
-// through real clicks, fails on any script error, and saves screenshots.
+// Browser smoke test: real clicks through menu, a whole round flown by the bot, pause, specials, bill and menu again.
+// Fails on any script error and saves screenshots. The test drives the game clock (?manual), so slow software graphics are fine.
 // Run: node tests/smoke.mjs [dir]   (dir defaults to game/; verify.sh passes build/web)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { serve } from '../tools/serve.mjs';
-
 const { chromium } = createRequire(import.meta.url)('playwright');
-const dir = process.argv[2] || 'game';
-const OUT = 'build/screens';
-fs.mkdirSync(OUT, { recursive: true });
-
-const server = await serve(dir);
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-const errors = [];
-page.on('pageerror', (e) => errors.push(String(e)));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-page.on('requestfailed', (r) => errors.push(`request failed: ${r.url()}`));
-const failures = [];
-const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures.push(what); };
-
+const OUT = 'build/screens'; fs.mkdirSync(OUT, { recursive: true });
+const server = await serve(process.argv[2] || 'game'), url = `http://127.0.0.1:${server.address().port}/`;
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); page.setDefaultTimeout(90000);
+const errors = [], failures = [], check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures.push(what); };
+const listen = (p) => { p.on('pageerror', (e) => errors.push(String(e.stack || e))); p.on('console', (m) => { if (m.type() === 'error' || /shader|WebGLProgram/i.test(m.text())) errors.push(m.text()); }); p.on('requestfailed', (r) => { if (!/ERR_ABORTED/.test(r.failure()?.errorText || '')) errors.push(`request failed: ${r.url()}`); }); }; listen(page);
+const pw = (fn, arg) => page.evaluate(fn, arg), shot = async (n) => { await pw(() => { for (let i = 0; i < 13; i++) window.__pw.draw(0.03); }); await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/${n}.png` }); };
 try {
-  await page.goto(`http://127.0.0.1:${server.address().port}/?seed=4242`);
-  await page.waitForSelector('body[data-ready="1"]', { timeout: 15000 });
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${OUT}/1-title.png` });
-  await page.evaluate(async () => { const m = await import('./js/bot.js'); window.__bot = new m.Bot(); });
-  await page.click('[data-act="start"]');
-  // SAMPLE: the bot watches the game state and clicks the real lane buttons.
-  // After STOP_AT smacks it stops playing, so the game always reaches game over
-  // (a fast CI machine can otherwise keep the bot alive for minutes).
-  const STOP_AT = 15;
-  let shot = false;
-  for (let i = 0; i < 4000; i++) {
-    const s = await page.evaluate(() => ({ phase: window.__pw.state.phase, score: window.__pw.state.game.score }));
-    if (s.phase !== 'play') break;
-    const act = s.score < STOP_AT ? await page.evaluate(() => window.__bot.decide(window.__pw.state.game, 0.05)) : null;
-    if (act) await page.click(`[data-lane="${act.lane}"]`);
-    if (!shot && s.score >= 5) { await page.screenshot({ path: `${OUT}/2-play.png` }); shot = true; }
-    await page.waitForTimeout(30);
-  }
-  await page.waitForSelector('#modal.on [data-act="start"]', { timeout: 10000 }).catch(() => {});
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${OUT}/3-over.png` });
-  const score = await page.evaluate(() => window.__pw.state.game.score);
-  console.log(`smoke: score ${score}`);
-  check((await page.evaluate(() => window.__pw.state.phase)) === 'over', 'the bot plays a whole game by clicking the real page');
-  check(score >= 5, 'the bot scores in the browser');
-  check(await page.isVisible('#modal.on [data-act="start"]'), 'the game over screen offers a new game');
-} catch (e) {
-  failures.push(String(e));
-  console.log(`FAIL ${e}`);
-}
-check(errors.length === 0, `no script errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
-await browser.close();
-server.close();
+  await page.goto(`${url}?manual&seed=4242`); await page.waitForSelector('body[data-ready="1"]'); await shot('1-menu');
+  check(await page.locator('.town').count() === 4 && await page.locator('.town.shut').count() === 3, 'the menu shows four towns, one open at first');
+  await page.click('#play'); check(await pw(() => window.__pw.state) === 'play', 'Order up! starts a round');
+  // Steering with the real mouse and keys.
+  const at = await pw(() => window.__pw.sim.me.x); await page.mouse.move(1150, 330); await pw(() => window.__pw.advance(0.8)); const right = await pw(() => window.__pw.sim.me.x); check(right > at + 1, 'the saucer flies towards the mouse');
+  await page.keyboard.down('a'); await pw(() => window.__pw.advance(1)); await page.keyboard.up('a'); check(await pw(() => window.__pw.sim.me.x) < right - 1, 'the A key flies left'); await page.mouse.move(640, 360);
+  await page.keyboard.down('Space'); await pw(() => window.__pw.advance(0.5)); check(await pw(() => window.__pw.sim.me.focus) > 0.8, 'Space focuses the beam'); await page.keyboard.up('Space');
+  await shot('2-start'); await page.keyboard.press('Escape'); check(await page.isVisible('#modal.on [data-act=resume]'), 'Esc pauses'); await page.screenshot({ path: `${OUT}/3-pause.png` }); await page.click('[data-act=resume]'); check(!(await page.isVisible('#modal.on')), 'Back to work carries on');
+  // The bot flies the rest; every special is picked by clicking its card.
+  await pw(() => window.__pw.bot('starving')); let picks = 0, shots = 0;
+  for (let i = 0; i < 400; i++) { const s = await pw(() => { const w = window.__pw; w.advance(5); return { over: w.sim.over, offer: !!w.sim.offer, t: w.sim.time }; }); if (s.offer) { if (!picks) await shot('4-specials'); await page.click(`.special[data-i="${picks % 3}"]`); picks++; } if (s.t > 60 * (shots + 1) && shots < 2) { shots++; await shot(`${4 + shots}-town`); } if (s.over) break; }
+  check(picks >= 1, `specials were picked by clicking (${picks})`); await page.waitForTimeout(1500); await page.screenshot({ path: `${OUT}/7-bill.png` });
+  const r = await pw(() => window.__pw.app.result); console.log(`smoke: ${r.size.toFixed(1)} m, place ${r.place}, ${r.bites} bites, ${r.tickets} tickets`);
+  check(await pw(() => window.__pw.state) === 'over' && await page.isVisible('.bill [data-act=again]'), 'the round ends with a bill'); check(r.size > 3 && r.bites > 50, 'the bot ate its way up in the browser');
+  await page.click('.bill [data-act=menu]'); const best = await pw(() => JSON.parse(localStorage.getItem('earth-to-go.v1')).best.valley); check(Math.abs(best - r.size) < 1e-6, 'the best size is saved');
+  // Every other town draws, and a phone gets its buttons.
+  await pw(() => { const k = 'earth-to-go.v1', s = JSON.parse(localStorage.getItem(k)); s.stars = { valley: [true, true, true], port: [true, true, true] }; localStorage.setItem(k, JSON.stringify(s)); }); await page.reload(); await page.waitForSelector('body[data-ready="1"]');
+  for (const t of ['port', 'falls', 'chrome']) { await page.click(`.town[data-id=${t}]`); await page.click('#play'); await pw(() => { window.__pw.advance(1); window.__pw.draw(); }); check(await pw(() => window.__pw.app.scene.shown) > 20, `${t} draws`); await page.keyboard.press('Escape'); await page.click('.sheet [data-act=menu]'); }
+  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), phone = await ctx.newPage(); phone.setDefaultTimeout(90000); listen(phone); await phone.goto(`${url}?manual&seed=4242`); await phone.waitForSelector('body[data-ready="1"]'); await phone.tap('#play'); await phone.evaluate(() => { window.__pw.advance(2); window.__pw.draw(); }); check(await phone.isVisible('#btnFocus') && await phone.isVisible('#btnBoost'), 'a phone shows the Focus and Boost buttons'); await phone.screenshot({ path: `${OUT}/8-phone.png` });
+} catch (e) { failures.push(String(e)); console.log(`FAIL ${e}`); }
+check(errors.length === 0, `no script errors${errors.length ? `: ${errors.slice(0, 4).join(' | ')}` : ''}`);
+await browser.close(); server.close();
 if (failures.length) { console.log('SMOKE FAIL'); process.exit(1); }
 console.log(`SMOKE PASS (screenshots in ${OUT}/)`);

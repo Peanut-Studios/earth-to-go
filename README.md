@@ -1,33 +1,25 @@
-# Web game template
+# Earth To Go
 
-The studio template for small web games: a crisp HTML/CSS interface around a small pixel-art canvas, a bot that playtests every change, branches that ship themselves when CI passes, and `main` shipping to itch.io. A game is about 0.5 MB, with no engine and no build step.
+You are a very small UFO with a very big appetite. Eat the farm, then the town, then the skyline. A 3D browser game: three-minute rounds, four towns, five rival saucers. The design is in `GAME.md`.
 
-It ships a tiny sample game, "Slime Smack", so everything runs from the first commit. A game made from it must replace the sample before anything ships: `tools/check_sample.mjs`, the first step of `tools/verify.sh`, fails the build of any other repo while the sample's name or a `SAMPLE` marker is left. The full reference game is `MiBingy/pocket-warband`.
-
-## New game
-1. `tools/new_game.sh <repo-name>` (or GitHub "Use this template"). Then add the repo secret `BUTLER_API_KEY`. The itch.io slug defaults to the repo name; set the repo variable `ITCH_GAME` if it differs.
-2. Nothing to do on itch.io. Within 15 minutes the itch-covers job on the studio PC (TELETRAAN1) creates the page as a Draft (Kind: HTML, title and tagline from the repo description "Title: tagline") and re-runs the build. That build fails on purpose until the sample game is replaced, so the page stays empty instead of showing the sample.
-3. Fill in `GAME.md`. Replace everything marked `SAMPLE` and rename the game everywhere, `README.md` included (see `CLAUDE.md`). `node tools/check_sample.mjs` lists what is left.
-4. Nothing to do on the itch.io page by hand. After the first push from `main`, the itch-covers job on the studio PC (TELETRAAN1, every 15 minutes) uploads `itch/cover.png` (630x500) as the cover, ticks "This file will be played in the browser" on the `html5` upload, and sets the embed from `itch/embed.json`: 1280x720, fullscreen button, mobile friendly, landscape. Change that file if a game needs another size. The store page (tagline, genre, tags, description) comes from `itch/page.json` the same way. Never leave the embed on "Auto-detect size": it only works for Unity, and the page then shows "No dimensions provided or detected".
+Plain JavaScript modules, three.js and HTML/CSS. No build step: `game/` is the web build (about 8 MB).
 
 ## Commands
 ```bash
-npm run dev               # serve game/ on http://127.0.0.1:8080/ (add ?seed=123 for a fixed game)
-node tests/playtest.mjs   # rule checks + the bot plays whole games
-node tests/smoke.mjs      # the bot plays a whole game in Chromium by clicking; screenshots to build/screens
-tools/verify.sh           # everything above + the web build in build/web
-node tools/cover.mjs      # itch.io cover to itch/cover.png, from tools/cover.html
-python3 tools/atlas_sheet.py slime bat   # contact sheet of art_sources/atlas folders, to pick sprites
-python3 tools/import_art.py              # copy the picks into game/assets/sprites
-tools/ship.sh             # butler push build/web to itch.io (CI does this from main)
+npm run dev                          # play on http://127.0.0.1:8080/ (?seed=5 for a fixed town)
+node tests/playtest.mjs              # rule checks and bot rounds
+node tests/smoke.mjs                 # the bot plays a round in Chromium through the real page
+tools/verify.sh                      # all of it, plus the web build in build/web
+node tools/balance.mjs 6 hungry      # growth curves over many bot rounds (add "solo" for the other mode)
+node tools/bench.mjs firefox valley 144 60   # how evenly frames come in a real browser
+node tools/shots.mjs port rush 5,60,170 gpu  # pictures of a bot round in build/look
+node tools/cover.mjs shots           # the itch.io cover and store screenshots
+node tools/models/build.mjs          # repack the models after changing tools/models/list.mjs or custom.mjs
 ```
-Playwright: `npm ci && npx playwright install chromium` (CI does this).
 
 ## Layout
-- `game/`: the web build. `index.html`, `css/style.css` (all colors in `:root`), `js/` (`data.js` content, `logic.js` rules, `scene.js` canvas, `main.js` wiring, `bot.js` playtest bot, `rng.js` seeded RNG), `assets/` sprites and fonts.
-- `tests/`: `playtest.mjs` (Node) and `smoke.mjs` (Chromium).
-- `tools/`: verify, ship, cover, art import, dev server, new game.
-- `art_sources/atlas/`: 413 CC0 16x16 sprites to pick from (not shipped).
+- `game/js/data.js` tuning and content, `world.js` town builder, `sim.js` rules, `ai.js` rivals, `bot.js` playtest bot: pure, run in Node.
+- `game/js/scene.js`, `shaders.js`, `saucers.js`, `soup.js` drawing; `ui.js`, `input.js`, `audio.js`, `save.js`, `main.js` the page.
+- `tools/models/` turns `art_sources/kenney` and coded models into `game/assets/models.bin` and `game/js/models.js`.
 
-## Auto-merge
-Pushing a `claude/*` branch is enough: `build` runs on the push, and when it passes `.github/workflows/automerge.yml` merges the branch's PR, or opens one itself, or (if Actions may not open PRs) merges the branch into main directly. Then the main build ships to itch.io. A sweep every 15 minutes starts the build of recent `claude/*` branches that have neither a PR nor a build. Open the branch as a draft PR, or label its PR `hold`, to stop it shipping.
+A green build of a `claude/*` branch merges itself, and `main` ships to itch.io (see `CLAUDE.md`).
