@@ -67,7 +67,7 @@ for (const [id, m] of Object.entries(MODELS)) {
 }
 
 // ---------- saucers ----------
-export const GROW = 0.026;        // growth per bite: R += growOf(R) * R * (need / R)^2 * bonuses
+export const GROW = 0.032;        // growth per bite: R += growOf(R) * R * (need / R)^2 * bonuses
 export const growOf = (R) => GROW * (1 + 0.9 * Math.max(0, 1 - (R - START_R) / 1.5)) / (1 + R / 14); // a quicker start, a slower finish
 export const speedOf = (R) => 1.2 + 6 * Math.pow(R, 0.56);
 export const beamOf = (R) => R * 1.12 + 0.12;
@@ -102,8 +102,8 @@ export const RIVALS = [
 ];
 export const HUNGER = { // rivals' difficulty
   peckish: { name: 'Peckish', skill: 0.3, grow: 0.8, think: 0.85 },
-  hungry: { name: 'Hungry', skill: 0.65, grow: 0.95, think: 0.5 },
-  starving: { name: 'Starving', skill: 1, grow: 1.08, think: 0.3 },
+  hungry: { name: 'Hungry', skill: 0.65, grow: 0.86, think: 0.5 },
+  starving: { name: 'Starving', skill: 1, grow: 1, think: 0.3 },
 };
 
 export const SAUCERS = [
@@ -112,32 +112,36 @@ export const SAUCERS = [
 ];
 
 // ---------- the army ----------
+// Solo: the town counts as eaten at this share of its total size; two time goals per town (seconds).
+export const CLEAN = 0.75;
+export const PATIENCE = [45, 60]; // seconds an order ticket waits without a bite: at first, and once half full
+
 export const ARMY = { first: 40, every: 20, max: 7, range: 60, reload: 3.4, flight: 1.35, lose: 0.05, bigAt: 105, bigLose: 0.075 };
 
 // ---------- towns ----------
 // Each letter is one 62 m block; world.js has a builder for each.
 export const TOWNS = [
   {
-    id: 'valley', name: 'Buttermilk Valley', blurb: 'Farms, fences and one very large cow', stars: 0, size: 20, tickets: 4, hunger: 'peckish',
+    id: 'valley', name: 'Buttermilk Valley', blurb: 'Farms, fences and one very large cow', stars: 0, size: 20, tickets: 4, par: [360, 240], hunger: 'peckish',
     map: ['wpPfpwwl', 'pbffhhPw', 'Pffphskc', 'wphhsshP', 'fbPhkshw', 'ffphhggP', 'pPbfcglw', 'wwpfPpww'],
     look: { ground: '#a9cb5b', lawn: '#b9d86c', road: '#6d6a73', walk: '#efe2c6', soil: '#b77f4c', sand: '#f1dca6', water: '#4fc0c4', leaf: ['#5da646', '#79b84a', '#4b9549', '#98c44e', '#e0a23c'], light: '#fff1cf', shade: '#7fa3c7', sun: [0.55, 0.9, 0.35], fog: '#dcebb8', night: 0 },
     walls: ['#fff3dc', '#ffd9a8', '#f7c6b0', '#d7ecd2', '#cfe6f0', '#ffe9a8'], roofs: ['#c8503c', '#3f8f86', '#8a5a44', '#4d6f96', '#d99136'],
   },
   {
-    id: 'port', name: 'Port Pickle', blurb: 'Sun, sand and ships the size of streets', stars: 1, size: 24, tickets: 5, hunger: 'hungry',
+    id: 'port', name: 'Port Pickle', blurb: 'Sun, sand and ships the size of streets', stars: 1, size: 20, tickets: 4, par: [360, 240], hunger: 'hungry',
     map: ['~~~~~~~~', '~~~~~~~~', 'aPaaq~qq', 'kshsqqqi', 'PhhPsiii', 'hhgshcPi', 'kPshhskt', 'whhPclhP'],
     ships: [['liner', 1.5, 0.75, 1], ['cargoShip', 5.4, 1.35, 1], ['cargoShipB', 6.6, 0.4, 1], ['pirateShip', 3.4, 1.4, 0], ['shipLarge', 0.4, 1.5, 0], ['shipSmall', 4.35, 0.45, 1], ['tug', 5, 2.4, 0], ['houseboat', 3, 0.4, 1], ['houseboatC', 2.5, 1.55, 0]],
     look: { ground: '#bcd277', lawn: '#c9df86', road: '#75727c', walk: '#f6e8cf', soil: '#c08a56', sand: '#f6dfa4', water: '#29b3c2', leaf: ['#3fa35c', '#58b45a', '#2f9468', '#8cc152'], light: '#fff8e2', shade: '#6fb0cf', sun: [0.35, 1, 0.3], fog: '#c9f0ee', night: 0 },
     walls: ['#fffaf0', '#ffc9b8', '#ffe39c', '#a9e2dc', '#f9b8c6', '#bfe0ff'], roofs: ['#e2674a', '#2f8f9c', '#f0a83a', '#c94f6d', '#3b7bb0'],
   },
   {
-    id: 'falls', name: 'Mistletoe Falls', blurb: 'Snowmen, presents and a tree you could retire on', stars: 3, size: 26, tickets: 5, hunger: 'hungry',
+    id: 'falls', name: 'Mistletoe Falls', blurb: 'Snowmen, presents and a tree you could retire on', stars: 3, size: 22, tickets: 5, par: [420, 270], hunger: 'hungry',
     map: ['oonPyoon', 'nyyoyyPn', 'oyxysyyo', 'Pysssytt', 'oyysxsyP', 'nPyyssii', 'onyoyPin', 'oonnPono'],
     look: { ground: '#e6eff8', lawn: '#f2f7fd', road: '#8d93ab', walk: '#fbf3ea', soil: '#c9b49c', sand: '#efe9df', water: '#8fd3e8', leaf: ['#3f8f79', '#2f7f74', '#56a088', '#3a8a63'], light: '#ffe6d6', shade: '#8493d6', sun: [0.75, 0.7, 0.3], fog: '#cfd9f2', night: 0.75 },
     walls: ['#e9604b', '#f2b84b', '#5aa58c', '#d9824a', '#7fb0d8', '#c5566b'], roofs: ['#f4f9ff', '#e8f1fb', '#f9f4ee', '#eaf3ff'],
   },
   {
-    id: 'chrome', name: 'Chrome City', blurb: 'Dessert is forty storeys tall', stars: 5, size: 30, tickets: 6, hunger: 'starving',
+    id: 'chrome', name: 'Chrome City', blurb: 'Dessert is forty storeys tall', stars: 5, size: 24, tickets: 5, par: [450, 300], hunger: 'starving',
     map: ['PhhkhhPl', 'hssdsshc', 'hsddddsP', 'kdddkdsi', 'Psdkddsi', 'zsdddsct', 'zPsdssgP', 'krkhhPhh'],
     look: { ground: '#8fae76', lawn: '#9dbb80', road: '#5a5570', walk: '#e4cfd2', soil: '#a87a58', sand: '#ecd2b0', water: '#5a9fc4', leaf: ['#4f9468', '#6ba868', '#3c8472', '#d58a5c'], light: '#ffd3ae', shade: '#7d72c4', sun: [0.85, 0.6, -0.2], fog: '#f0b8b0', night: 1 },
     walls: ['#ffe2cc', '#f7b7a8', '#b9d8dc', '#e8c7e2', '#ffd58f', '#c6cbe8'], roofs: ['#2f7f86', '#7d4a78', '#c4523f', '#40567f', '#d28b32'],

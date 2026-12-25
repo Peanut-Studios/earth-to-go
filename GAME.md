@@ -14,17 +14,18 @@ Fly. Your beam is always on. Anything light enough for your size that stays insi
 - **Route:** eating without a pause builds a chain, and a chain multiplies growth (up to double). A broken chain is the cost of a bad route.
 - **Focus (hold Space / left mouse / button):** the beam narrows and slows you down, but lifts things about a third too big for you. Greedy, and it leaves you exposed.
 - **Boost (Shift / right mouse / button):** burns fizz. Eating refills it.
-- **Order tickets:** two at a time, such as "4 cows". Filling one pays a burst of growth. An arrow points at the nearest one.
+- **Order tickets:** two at a time, such as "4 cows". Filling one pays a burst of growth. An arrow points at the nearest one. A bar on the ticket shows how long the customer still waits: 45 seconds after each bite, 60 once it is half full. If the town runs out of something, a ticket that is at least half full still pays.
 - **Specials:** at set sizes you pick one of three upgrades.
-- **Rivals:** up to five other saucers eat the same town. A saucer clearly bigger than another can swallow it. The swallowed one comes back smaller.
-- **The army:** shells the biggest saucer. Landing spots are drawn on the ground, so they can be dodged. Being first makes you the target. Tanks are food later on.
+- **Too big or not:** a label at the beam says "Hold Space to lift it" when focus is enough, or "Too big! Come back at 7 m" when it is not.
+- **Rivals:** up to five other saucers eat the same town. One starts in your meadow, two like to stay near you, and pointers show the ones just out of sight: green you can eat, red can eat you. A saucer clearly bigger than another can swallow it. The swallowed one comes back smaller.
+- **The army:** shells the biggest saucer and nobody else, marked with a target in the ranking. Landing spots are drawn on the ground, so they can be dodged. Being first makes you the target. Tanks are food later on.
 
 ## Modes
 - **Rush Hour:** 3 minutes against five rivals. Biggest saucer wins. The last 30 seconds are Last Orders: everything is worth half as much again.
-- **All You Can Eat:** alone, 3 minutes, how much of the town can you eat?
+- **All You Can Eat:** alone, no clock and no army. Eat the whole town (three quarters of everything by weight), then do it faster: each town has two times to beat. Ask for the bill from the pause sheet to stop early.
 
 ## Towns
-Buttermilk Valley (farm), Port Pickle (harbour), Mistletoe Falls (snow), Chrome City (skyscrapers). Each has three stars: finish first, reach a size, fill enough tickets. Stars open towns and saucers. Saucers only differ in looks.
+Buttermilk Valley (farm), Port Pickle (harbour), Mistletoe Falls (snow), Chrome City (skyscrapers). Each has three stars: finish first, reach a size, fill enough tickets. The goals and where you stand are on screen all round. Stars open towns and saucers. Saucers only differ in looks.
 
 ## Controls
 Mouse: the saucer flies towards the pointer. WASD or arrows also steer. Touch: drag anywhere, two buttons. Gamepad: stick, A focus, B boost. Esc pauses.

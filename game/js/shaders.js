@@ -7,7 +7,7 @@ vec3 bend(vec3 p) { vec2 d = p.xz - uCenter.xz; p.y -= dot(d, d) * uCurve; retur
 export const ITEM_VERT = /* glsl */`
 attribute vec4 col; attribute vec4 iA; attribute vec4 iB; attribute vec2 iC;
 uniform vec3 uSun, uLight, uShade; uniform vec4 uMe; uniform vec3 uMeCol; uniform float uNight, uTime;
-varying vec3 vCol; varying float vY; flat varying float vClip; flat varying float vTall; varying float vDist; varying float vGlow;
+varying vec3 vCol; varying float vY; flat varying float vClip; flat varying float vTall; varying float vDist; varying float vGlow; flat varying float vUp;
 ${COMMON}
 vec3 unpack(float c) { return vec3(floor(c / 65536.0), mod(floor(c / 256.0), 256.0), mod(c, 256.0)) / 255.0; }
 void main() {
@@ -25,15 +25,15 @@ void main() {
   vec3 lit = c * (mix(uShade, uLight, n.y * 0.5 + 0.5) * 0.62 + uLight * d * 0.62) * (0.8 + 0.2 * low);
   vec3 q = vec3(uMe.x - p.x, 0.0, uMe.z - p.z); float bd = length(q.xz) / uMe.w; float beam = smoothstep(1.0, 0.75, bd);
   lit += uMeCol * c * beam * (0.35 + 0.35 * max(n.y, 0.0)); lit = mix(lit, c * 1.35, vGlow); lit += (0.25 + c) * iB.w;
-  vCol = lit; vY = p.y; vClip = iB.z; vec4 mv = viewMatrix * vec4(bend(p), 1.0); vDist = -mv.z; vTall = step(0.5, iC.x < 0.0 ? 0.0 : 1.0); gl_Position = projectionMatrix * mv;
+  vUp = iB.w; vCol = lit; vY = p.y; vClip = iB.z; vec4 mv = viewMatrix * vec4(bend(p), 1.0); vDist = -mv.z; vTall = step(0.5, iC.x < 0.0 ? 0.0 : 1.0); gl_Position = projectionMatrix * mv;
 }`;
 export const ITEM_FRAG = /* glsl */`
 precision highp float;
-varying vec3 vCol; varying float vY; flat varying float vClip; flat varying float vTall; varying float vDist; varying float vGlow;
+varying vec3 vCol; varying float vY; flat varying float vClip; flat varying float vTall; varying float vDist; varying float vGlow; flat varying float vUp;
 uniform vec3 uFog; uniform vec2 uFogR; uniform vec4 uPeek; // peek: saucer on screen (pixels), radius, distance
 void main() {
   if (vY > vClip) discard;
-  if (vDist < uPeek.w) { float r = length(gl_FragCoord.xy - uPeek.xy) / uPeek.z; if (r < 1.0) { vec2 g = mod(floor(gl_FragCoord.xy), 4.0); float b = mod(g.x * 5.0 + g.y * 11.0 + g.x * g.y * 3.0, 16.0) / 16.0; if (b < 0.86 * smoothstep(1.0, 0.55, r)) discard; } }
+  if (vDist < uPeek.w && vUp <= 0.0) { float r = length(gl_FragCoord.xy - uPeek.xy) / uPeek.z; if (r < 1.0) { vec2 g = mod(floor(gl_FragCoord.xy), 4.0); float b = mod(g.x * 5.0 + g.y * 11.0 + g.x * g.y * 3.0, 16.0) / 16.0; if (b < 0.86 * smoothstep(1.0, 0.55, r)) discard; } }
   vec3 c = mix(vCol, uFog * uFog, smoothstep(uFogR.x, uFogR.y, vDist) * (1.0 - 0.5 * vGlow));
   gl_FragColor = vec4(sqrt(c), 1.0);
 }`;
