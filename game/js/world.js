@@ -207,7 +207,7 @@ export function buildTown(town, seed) {
   const nCars = Math.min(46, Math.round(edges.length * 0.62));
   for (let k = 0; k < nCars; k++) { const [i, j, dx, dz] = pick(edges), back = R() < 0.5, t = rnd(0.15, 0.85), id = pick(R() < 0.8 ? CARS : ['police', 'ambulance', 'delivery', 'firetruck', 'garbage', 'flatbed', 'delivery']); const it = add(id, 0, 0, 0); it.drive = back ? { i: i + dx, j: j + dz, dx: -dx, dz: -dz, t, v: rnd(5, 9) } : { i, j, dx, dz, t, v: rnd(5, 9) }; cars.push(it); placeCar(it, roads); }
   
-  let total = 0; for (const it of items) total += it.need * it.need;
+  let total = 0; for (const it of items) total += it.need;
   return { town, items, paint, roads, spawns, half, total, cars };
 }
 
